@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Bookmark Guard",
-  "version": "1.4",
+  "name": "Bookmark Lock",
+  "version": "2.0",
+  "description": "Freeze your Firefox bookmarks and automatically revert accidental changes.",
   "permissions": ["bookmarks", "storage", "unlimitedStorage"],
   "background": {
     "scripts": ["background.js"]
   },
   "action": {
+    "default_title": "Bookmark Lock",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/lock-16.png",

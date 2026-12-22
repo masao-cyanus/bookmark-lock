@@ -1,40 +1,78 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="utf-8" />
+    <title>Bookmark Lock</title>
     <style>
       :root {
         --bg: #ffffff;
-        --text: #333333;
+        --surface: #f4f5f7;
+        --border: #e2e4e9;
+        --text: #222222;
+        --muted: #666b75;
         --accent: #2196f3;
+        --accent-hover: #1976d2;
+        --warn-bg: #fff7e6;
+        --warn-border: #f59e0b;
+        --warn-text: #92400e;
+        --danger: #d93025;
+        --danger-hover: #b3261e;
       }
       @media (prefers-color-scheme: dark) {
         :root {
           --bg: #1c1b22;
+          --surface: #27262f;
+          --border: #3a3846;
           --text: #fbfbfe;
+          --muted: #a8a6b3;
+          --warn-bg: #332614;
+          --warn-border: #d97706;
+          --warn-text: #fcd34d;
         }
       }
+      * {
+        box-sizing: border-box;
+      }
       body {
-        width: 160px;
-        padding: 15px;
-        font-family: sans-serif;
+        width: 280px;
+        margin: 0;
+        padding: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 12px;
         background-color: var(--bg);
         color: var(--text);
+      }
+      .section {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .divider {
+        height: 1px;
+        background-color: var(--border);
+        margin: 12px 0;
       }
       .row {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 8px;
       }
       .label {
         font-size: 11px;
-        font-weight: bold;
-        letter-spacing: 1px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+      }
+      .meta {
+        font-size: 11px;
+        color: var(--muted);
       }
       .switch {
         position: relative;
         width: 34px;
         height: 20px;
         display: inline-block;
+        flex-shrink: 0;
       }
       .switch input {
         opacity: 0;
@@ -48,8 +86,8 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background-color: #ccc;
-        transition: 0.3s;
+        background-color: #9ca3af;
+        transition: 0.25s;
         border-radius: 20px;
       }
       .slider:before {
@@ -60,7 +98,7 @@
         left: 3px;
         bottom: 3px;
         background-color: white;
-        transition: 0.3s;
+        transition: 0.25s;
         border-radius: 50%;
       }
       input:checked + .slider {
@@ -69,16 +107,189 @@
       input:checked + .slider:before {
         transform: translateX(14px);
       }
+      input:disabled + .slider {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      button {
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        color: var(--text);
+        border-radius: 5px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--muted);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+      .btn-danger {
+        color: var(--danger);
+      }
+      .btn-danger:hover:not(:disabled) {
+        background-color: var(--danger);
+        border-color: var(--danger);
+        color: #ffffff;
+      }
+      .btn-warn {
+        background-color: var(--warn-border);
+        border-color: var(--warn-border);
+        color: #ffffff;
+      }
+      .warning {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--warn-border);
+        background-color: var(--warn-bg);
+        color: var(--warn-text);
+        font-size: 11px;
+        line-height: 1.4;
+      }
+      .warning.visible {
+        display: flex;
+      }
+      .warning-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .slots {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .slot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+      }
+      .slot-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+      .slot-name-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+      }
+      .slot-index {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .slot-name {
+        width: 100%;
+        min-width: 0;
+        padding: 3px 6px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      .slot-name::placeholder {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .slot-name:focus {
+        border-color: var(--accent);
+      }
+      .slot-name:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .slot-title {
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .slot-time {
+        font-size: 10px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .slot-actions {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+      }
     </style>
   </head>
   <body>
-    <div class="row">
-      <span class="label">LOCK LAYOUT</span>
-      <label class="switch">
-        <input type="checkbox" id="lockToggle" />
-        <span class="slider"></span>
-      </label>
+    <div class="section">
+      <div class="row">
+        <span class="label" id="lockLabel">LOCK LAYOUT</span>
+        <label class="switch">
+          <input
+            type="checkbox"
+            id="lockToggle"
+            aria-labelledby="lockLabel"
+            disabled
+          />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="meta" id="lockTime">Loading...</div>
     </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="row">
+        <span class="label">SAVED SLOTS</span>
+        <button type="button" id="saveBtn" class="btn-primary" disabled>
+          Save
+        </button>
+      </div>
+
+      <div class="warning" id="warningBanner" role="alert">
+        <div id="warningText"></div>
+        <div class="warning-actions">
+          <button type="button" id="cancelReplaceBtn">Cancel</button>
+          <button type="button" id="confirmReplaceBtn" class="btn-warn">
+            Replace
+          </button>
+        </div>
+      </div>
+
+      <div class="slots" id="slotList"></div>
+    </div>
+
     <script src="popup.js"></script>
   </body>
 </html>
